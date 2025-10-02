@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://mzansi_user:mzansi_password@db:5432/mzansi_news?sslmode=disable
+      - JWT_SECRET=your-secret-key-change-in-production
+      - PORT=8080
+      - ENVIRONMENT=production
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=mzansi_news
+      - POSTGRES_USER=mzansi_user
+      - POSTGRES_PASSWORD=mzansi_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
